@@ -36,6 +36,36 @@
   }
 }
 
+@layer components {
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-ink hover:bg-soft disabled:opacity-50;
+  }
+  .btn-pri {
+    @apply border-brand bg-brand font-semibold text-white hover:bg-brand-dark;
+  }
+  .btn-danger {
+    @apply border-[#f3c0ba] text-expense hover:bg-[#fdecea];
+  }
+  .field {
+    @apply h-11 w-full min-w-0 rounded-lg border border-[#d1d5db] bg-white px-3 text-base text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+  .field-label {
+    @apply mb-1 block text-xs font-medium text-mute;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-expense;
+  }
+  .chip {
+    @apply h-9 shrink-0 rounded-full border border-line bg-white px-3.5 text-[13px] font-medium whitespace-nowrap text-ink-2;
+  }
+  .chip-on {
+    @apply border-ink bg-ink text-white;
+  }
+  .grp-title {
+    @apply flex justify-between px-1 pb-1.5 text-xs font-semibold tracking-wide text-mute uppercase;
+  }
+}
+
 @utility card {
   @apply rounded-card border border-line bg-white p-5;
 }

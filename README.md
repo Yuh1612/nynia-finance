@@ -26,15 +26,21 @@ cd web && npm start                         # mở http://localhost:4200 (proxy 
 
 Test: `dotnet test Finance.slnx` · Build giao diện: `cd web && npx ng build`.
 
+DB local nằm ở `src/Finance.Api/App_Data/finance.db` (xoá file này để làm lại từ đầu). Đổi bảng thì tạo migration (app tự chạy migration khi khởi động):
+
+```bash
+dotnet ef migrations add <TenMigration> --project src/Finance.Api -o Data/Migrations
+```
+
 > Dùng npm 11 (`npx -y npm@11 ...`): npm 10.9 bị lỗi `edgesOut` khi cài Angular 21.
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `src/Finance.Api/` | API: `Features/<tính năng>/`, `Infrastructure/` (static files, chống CSRF) |
+| `src/Finance.Api/` | API: `Features/<tính năng>/` (endpoint), `Data/` (EF Core, bảng, migration, danh mục mặc định), `Domain/Ledger.cs` (quy tắc số dư/thống kê), `Infrastructure/` |
 | `tests/Finance.Api.Tests/` | xUnit + `WebApplicationFactory` |
-| `web/` | Angular: `core/` (auth), `layout/` (sidebar + tab bar), `pages/` |
+| `web/` | Angular: `core/` (auth, API, định dạng tiền/giờ VN), `layout/` (sidebar + tab bar), `ui/` (component dùng chung), `pages/` |
 | `Dockerfile` | build Angular → publish .NET → 1 image, cổng 8080 |
 | `compose.yml` | chạy trên VPS ở `/srv/finance`, volume `finance_data` → `/data` |
 | `.github/workflows/deploy.yml` | test → build image lên GHCR → SSH deploy → kiểm tra `/api/health` → dọn image cũ |

@@ -1,0 +1,135 @@
+<form (ngSubmit)="save()" class="mx-auto flex max-w-xl flex-col gap-4" novalidate>
+  <div class="flex items-center justify-between">
+    <button type="button" class="min-h-11 text-[15px] text-brand" (click)="back()">Huỷ</button>
+    <h1 class="text-base font-semibold md:text-xl">{{ isEdit() ? 'Giao dịch' : 'Thêm giao dịch' }}</h1>
+    <button type="submit" class="min-h-11 text-[15px] font-semibold text-brand disabled:opacity-40" [disabled]="saving() || !!loadError()">Lưu</button>
+  </div>
+
+  @if (loadError()) {
+    <div class="card text-sm text-expense" role="alert">{{ loadError() }}</div>
+  } @else if (accounts.value()?.length === 0) {
+    <div class="card text-sm">
+      Cần có ít nhất một nguồn tiền trước khi thêm giao dịch.
+      <a routerLink="/accounts/new" class="font-semibold text-brand">Thêm nguồn tiền</a>
+    </div>
+  } @else {
+    @if (errors()['_']; as msg) {
+      <div class="rounded-lg bg-[#fdecea] px-4 py-3 text-sm text-expense" role="alert">{{ msg }}</div>
+    }
+    @if (existing()?.status === 'pending') {
+      <div class="rounded-lg border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn">Giao dịch đang chờ xác nhận. Kiểm tra lại rồi bấm Lưu để xác nhận.</div>
+    }
+
+    <div class="grid grid-cols-3 gap-[3px] rounded-[10px] bg-soft p-[3px]" role="radiogroup" aria-label="Loại giao dịch">
+      @for (t of types; track t.value) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="type() === t.value"
+          class="h-9 rounded-lg text-[13px] text-ink-2"
+          [class]="type() === t.value ? 'bg-white font-semibold shadow-[0_1px_2px_rgba(0,0,0,.08)]' : ''"
+          (click)="setType(t.value)"
+        >
+          {{ t.label }}
+        </button>
+      }
+    </div>
+
+    <div class="text-center">
+      <label for="amount" class="sr-only">Số tiền</label>
+      <app-money-input
+        inputId="amount"
+        [(value)]="amount"
+        [invalid]="!!errors()['amount']"
+        inputClass="w-full bg-transparent text-center text-[36px] font-bold tracking-tight tabular-nums outline-none placeholder:text-[#c7cbd3]"
+        [class]="type() === 'income' ? 'text-income' : 'text-ink'"
+      />
+      <div class="text-xs text-mute tabular-nums">{{ amountPreview() }}</div>
+      @if (errors()['amount']; as e) { <p class="field-error">{{ e }}</p> }
+    </div>
+
+    <section class="flex flex-col gap-4 rounded-phone-card bg-white p-4">
+      <div>
+        <label for="desc" class="field-label">Nội dung</label>
+        <input id="desc" name="description" class="field" [(ngModel)]="description" maxlength="200" placeholder="VD: Highlands Coffee" autocomplete="off" />
+      </div>
+
+      <div class="grid gap-4" [class]="type() === 'transfer' ? 'sm:grid-cols-2' : ''">
+        <div>
+          <label for="account" class="field-label">{{ type() === 'transfer' ? 'Từ nguồn tiền' : 'Nguồn tiền' }}</label>
+          <select id="account" name="accountId" class="field" [(ngModel)]="accountId" [attr.aria-invalid]="!!errors()['accountId'] || null">
+            @for (a of accountOptions(); track a.id) {
+              <option [ngValue]="a.id">{{ a.name }}</option>
+            }
+          </select>
+          @if (errors()['accountId']; as e) { <p class="field-error">{{ e }}</p> }
+        </div>
+        @if (type() === 'transfer') {
+          <div>
+            <label for="toAccount" class="field-label">Đến nguồn tiền</label>
+            <select id="toAccount" name="toAccountId" class="field" [(ngModel)]="toAccountId" [attr.aria-invalid]="!!errors()['toAccountId'] || null">
+              <option [ngValue]="null" disabled>Chọn…</option>
+              @for (a of accountOptions(); track a.id) {
+                <option [ngValue]="a.id" [disabled]="a.id === accountId()">{{ a.name }}</option>
+              }
+            </select>
+            @if (errors()['toAccountId']; as e) { <p class="field-error">{{ e }}</p> }
+          </div>
+        }
+      </div>
+
+      @if (type() !== 'transfer') {
+        <div>
+          <label for="category" class="field-label">Danh mục</label>
+          <select id="category" name="categoryId" class="field" [(ngModel)]="categoryId">
+            <option [ngValue]="null">Chưa phân loại</option>
+            @for (c of categoryOptions(); track c.id) {
+              <option [ngValue]="c.id">{{ c.icon ? c.icon + ' ' : '' }}{{ c.name }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div>
+        <label for="at" class="field-label">Thời gian</label>
+        <input id="at" name="occurredAt" type="datetime-local" class="field" [(ngModel)]="occurredAt" required [attr.aria-invalid]="!!errors()['occurredAt'] || null" />
+        @if (errors()['occurredAt']; as e) { <p class="field-error">{{ e }}</p> }
+      </div>
+
+      <div>
+        <label for="note" class="field-label">Ghi chú</label>
+        <textarea id="note" name="note" rows="2" class="field h-auto py-2" [(ngModel)]="note" maxlength="1000" placeholder="Thêm ghi chú…"></textarea>
+      </div>
+    </section>
+
+    <section class="rounded-phone-card bg-white px-4">
+      <label class="flex min-h-14 items-center gap-3 py-3" [class.opacity-60]="type() === 'transfer'">
+        <span class="flex-1 text-sm">
+          Không tính vào thu/chi
+          <small class="block text-xs text-mute">
+            {{ type() === 'transfer' ? 'Chuyển giữa các nguồn tiền của bạn luôn không tính' : 'Vẫn trừ/cộng số dư, nhưng bỏ khỏi báo cáo' }}
+          </small>
+        </span>
+        <input
+          type="checkbox"
+          name="exclude"
+          class="peer sr-only"
+          [ngModel]="type() === 'transfer' || exclude()"
+          (ngModelChange)="exclude.set($event)"
+          [disabled]="type() === 'transfer'"
+        />
+        <span
+          aria-hidden="true"
+          class="relative h-6 w-10 shrink-0 rounded-full bg-[#d1d5db] transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-4"
+        ></span>
+      </label>
+    </section>
+
+    @if (existing(); as t) {
+      <p class="px-1 text-xs text-mute">Ghi bởi: {{ t.source === 'webhook' ? 'Webhook (thông báo trên iPhone)' : 'Thủ công' }}</p>
+      <button type="button" class="btn btn-danger h-11" (click)="remove()">Xoá giao dịch</button>
+    }
+
+    <button type="submit" class="btn btn-pri h-11 md:hidden" [disabled]="saving()">{{ saving() ? 'Đang lưu…' : 'Lưu' }}</button>
+  }
+</form>

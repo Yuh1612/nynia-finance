@@ -10,5 +10,8 @@ Bổ sung cho `../CLAUDE.md`. Chỉ ghi những gì riêng của dự án này.
 - Đăng nhập kiểu BFF: cookie `fin_session` (HttpOnly). Mọi endpoint mặc định cần đăng nhập (fallback policy); endpoint công khai phải `.AllowAnonymous()`. Request ghi (POST/PUT/DELETE) dưới `/api` phải có header `X-XSRF-TOKEN` (Angular HttpClient tự gửi). `/api/hook/*` miễn XSRF, sẽ dùng Bearer token riêng.
 - `/api/*` không khớp → 404 (không trả `index.html`). Service worker đã loại `/api/**` và `/signin-google` khỏi navigation.
 - Tiền lưu `long` (VND). Giờ lưu UTC, hiển thị Asia/Ho_Chi_Minh.
-- Dữ liệu ở `DATA_DIR` (`/data` trong container, `src/Finance.Api/data/` khi chạy local).
+- Dữ liệu ở `DATA_DIR` (`/data` trong container, `src/Finance.Api/App_Data/` khi chạy local; không dùng `data/` vì trùng thư mục code `Data/` trên Windows).
 - Hạn chế comment, chỉ comment chỗ khó hiểu.
+- Quy tắc tiền nằm ở `src/Finance.Api/Domain/Ledger.cs`: số dư = OpeningBalance + giao dịch `Confirmed` từ `OpeningAt`; thống kê thu/chi bỏ giao dịch `ExcludeFromStats`, chuyển nội bộ (`TransferGroupId`, 2 dòng, dòng âm là dòng chính) và `Pending`. Tháng cắt theo giờ VN (`Infrastructure/VnTime.cs`, UTC+7 cố định).
+- Đổi bảng: `dotnet ef migrations add <Ten> --project src/Finance.Api -o Data/Migrations`. Danh mục mặc định seed qua `HasData`, không đổi Id cũ.
+- Test API ghi dữ liệu: dùng `SignedInFactory` + `ClientAsync()` (tự đăng nhập + gửi XSRF), mỗi test một DB mới.

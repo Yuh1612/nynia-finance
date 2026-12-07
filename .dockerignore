@@ -4,7 +4,7 @@
 **/.angular/
 web/dist/
 src/Finance.Api/wwwroot/*
-src/Finance.Api/data/
+src/Finance.Api/App_Data/
 tests/
 design/
 .git/

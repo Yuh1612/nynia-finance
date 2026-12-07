@@ -1,0 +1,178 @@
+<header class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <p class="text-[13px] text-mute">{{ greeting() }}{{ firstName() ? ', ' + firstName() : '' }}</p>
+    <h1 class="text-2xl font-bold tracking-tight md:text-[28px]">Tổng quan</h1>
+  </div>
+  <div class="flex items-center gap-2">
+    <div class="flex items-center rounded-lg border border-line bg-white">
+      <button type="button" class="flex size-10 items-center justify-center text-ink-2" aria-label="Tháng trước" (click)="shift(-1)">
+        <app-icon name="back" [size]="18" />
+      </button>
+      <span class="min-w-16 text-center text-sm font-semibold tabular-nums">{{ monthLabel(month()) }}</span>
+      <button type="button" class="flex size-10 items-center justify-center text-ink-2 disabled:opacity-30" aria-label="Tháng sau" [disabled]="isCurrentMonth()" (click)="shift(1)">
+        <app-icon name="next" [size]="18" />
+      </button>
+    </div>
+    <a routerLink="/transactions/new" class="btn btn-pri hidden md:inline-flex"><app-icon name="plus" [size]="16" /> Thêm giao dịch</a>
+  </div>
+</header>
+
+@if (data.error()) {
+  <div class="card text-sm text-expense" role="alert">
+    Không tải được số liệu. <button type="button" class="font-semibold underline" (click)="data.reload()">Thử lại</button>
+  </div>
+} @else if (data.value(); as d) {
+  @if (d.accounts.length === 0) {
+    <section class="card flex flex-col items-start gap-3">
+      <h2 class="text-lg font-semibold">Bắt đầu: thêm nguồn tiền đầu tiên</h2>
+      <p class="max-w-prose text-sm text-ink-2">
+        Mỗi nơi bạn để tiền (VPBank, BIDV, MoMo, tiền mặt…) là một nguồn tiền. Nhập số dư hiện tại của nó, sau đó mọi giao dịch sẽ cộng/trừ từ số dư này.
+      </p>
+      <a routerLink="/accounts/new" class="btn btn-pri"><app-icon name="plus" [size]="16" /> Thêm nguồn tiền</a>
+    </section>
+  } @else {
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      <!-- Total assets -->
+      <section class="col-span-2 rounded-[20px] bg-ink p-5 text-white md:col-span-4 md:rounded-card lg:col-span-1">
+        <div class="text-[13px] text-[#c7cbd3]">Tổng tài sản</div>
+        <div class="mt-1.5 text-[32px] leading-tight font-bold tracking-tight tabular-nums lg:text-[28px]">{{ money(d.totalAssets) }}</div>
+        <div class="mt-1 text-[13px]" [class]="d.changeThisMonth >= 0 ? 'text-[#9fe3c8]' : 'text-[#fecaca]'">
+          {{ signedMoney(d.changeThisMonth) }} {{ isCurrentMonth() ? 'tháng này' : 'trong tháng' }}
+        </div>
+        @if (groups().length > 1) {
+          <div class="mt-4 flex h-2 gap-0.5 overflow-hidden rounded" aria-hidden="true">
+            @for (g of groups(); track g.label) {
+              <div [style.flex]="g.value" [style.background]="g.color"></div>
+            }
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs text-[#c7cbd3]">
+            @for (g of groups(); track g.label) {
+              <span><span [style.color]="g.color">■</span> {{ g.label }} {{ g.pct < 1 ? "<1" : g.pct }}%</span>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="rounded-phone-card bg-white p-4 md:card">
+        <div class="text-xs text-mute md:text-[13px]">Thu {{ monthLabel(month(), true) }}</div>
+        <div class="mt-1 text-lg font-bold text-income tabular-nums md:mt-2 md:text-2xl">
+          <span class="md:hidden">+{{ shortMoney(d.totals.income) }}</span><span class="hidden md:inline">+{{ money(d.totals.income) }}</span>
+        </div>
+        <div class="mt-1 hidden text-[13px] text-mute md:block">{{ d.totals.incomeCount }} giao dịch</div>
+      </div>
+      <div class="rounded-phone-card bg-white p-4 md:card">
+        <div class="text-xs text-mute md:text-[13px]">Chi {{ monthLabel(month(), true) }}</div>
+        <div class="mt-1 text-lg font-bold text-expense tabular-nums md:mt-2 md:text-2xl">
+          <span class="md:hidden">−{{ shortMoney(d.totals.expense) }}</span><span class="hidden md:inline">−{{ money(d.totals.expense) }}</span>
+        </div>
+        <div class="mt-1 hidden text-[13px] text-mute md:block">
+          {{ d.totals.expenseCount }} giao dịch{{ d.totals.excludedCount ? ' · ' + d.totals.excludedCount + ' không tính' : '' }}
+        </div>
+      </div>
+      <div class="col-span-2 rounded-phone-card bg-white p-4 md:col-span-1 md:card">
+        <div class="text-xs text-mute md:text-[13px]">Còn lại (thu − chi)</div>
+        <div class="mt-1 text-lg font-bold tabular-nums md:mt-2 md:text-2xl" [class]="savings() >= 0 ? 'text-ink' : 'text-expense'">
+          {{ signedMoney(savings()) }}
+        </div>
+        <div class="mt-1 hidden text-[13px] text-mute md:block">
+          @if (d.totals.income > 0) { Giữ lại {{ ((savings() / d.totals.income) * 100).toFixed(0) }}% thu nhập } @else { Chưa có khoản thu }
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      <!-- 6 month income/expense -->
+      <section class="card hidden md:block">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Thu – Chi 6 tháng</h2>
+          <div class="flex gap-4 text-[13px] text-ink-2">
+            <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-brand"></span> Thu</span>
+            <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-accent"></span> Chi</span>
+          </div>
+        </div>
+        <div class="mt-5 flex h-48 items-end gap-3 border-b border-line px-2" role="img" aria-label="Biểu đồ thu chi 6 tháng">
+          @for (c of chart(); track c.month) {
+            <div class="flex h-full flex-1 items-end justify-center gap-1">
+              <div class="w-4 rounded-t bg-brand" [style.height.%]="c.incomePct" [title]="'Thu ' + money(c.income)"></div>
+              <div class="w-4 rounded-t bg-accent" [style.height.%]="c.expensePct" [title]="'Chi ' + money(c.expense)"></div>
+            </div>
+          }
+        </div>
+        <div class="flex gap-3 px-2 pt-2 text-xs text-mute">
+          @for (c of chart(); track c.month) {
+            <span class="flex-1 text-center">{{ c.label }}</span>
+          }
+        </div>
+      </section>
+
+      <!-- Allocation -->
+      <section class="card hidden md:block">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Phân bổ theo nguồn tiền</h2>
+          <a routerLink="/accounts" class="text-[13px] text-brand">Quản lý</a>
+        </div>
+        <div class="mt-4 flex flex-col gap-3">
+          @for (a of allocation(); track a.id) {
+            <a [routerLink]="['/accounts', a.id]" class="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+              <div class="min-w-0">
+                <div class="truncate font-medium">{{ a.name }}</div>
+                <div class="text-xs text-mute">{{ a.typeLabel }}</div>
+              </div>
+              <div class="h-2 rounded bg-soft"><div class="h-2 rounded bg-brand" [style.width.%]="a.pct"></div></div>
+              <span class="text-right tabular-nums" [class.text-expense]="a.balance < 0">{{ money(a.balance) }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Recent -->
+    <section class="mt-4 rounded-phone-card bg-white px-4 md:card md:px-5">
+      <div class="flex items-center justify-between py-2.5 md:py-0 md:pb-2">
+        <h2 class="text-[15px] font-semibold md:text-base">Gần đây</h2>
+        <a routerLink="/transactions" class="text-[13px] text-brand">Tất cả</a>
+      </div>
+      @for (t of d.recent; track t.id) {
+        <div class="border-t border-soft first:border-t-0 md:first:border-t">
+          <app-tx-item [tx]="t" />
+        </div>
+      } @empty {
+        <p class="border-t border-soft py-6 text-center text-sm text-mute">
+          Chưa có giao dịch. <a routerLink="/transactions/new" class="font-medium text-brand">Thêm giao dịch</a>
+        </p>
+      }
+    </section>
+
+    <!-- Phone: accounts quick list -->
+    <section class="mt-4 md:hidden">
+      <div class="grp-title"><span>Nguồn tiền</span><a routerLink="/accounts" class="normal-case text-brand">Quản lý</a></div>
+      <div class="rounded-phone-card bg-white px-4">
+        @for (a of allocation(); track a.id) {
+          <a [routerLink]="['/accounts', a.id]" class="flex items-center gap-3 border-b border-soft py-2.5 last:border-b-0">
+            <app-avatar [name]="a.name" [colorKey]="a.id" />
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-sm font-medium">{{ a.name }}</div>
+              <div class="text-xs text-mute">{{ a.typeLabel }}</div>
+            </div>
+            <span class="text-sm font-semibold tabular-nums" [class.text-expense]="a.balance < 0">{{ money(a.balance).replace(' ₫', '') }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-4" aria-busy="true" aria-label="Đang tải">
+    <div class="col-span-2 h-36 animate-pulse rounded-[20px] bg-[#e5e7eb] md:col-span-4 lg:col-span-1"></div>
+    @for (i of [1, 2, 3]; track i) {
+      <div class="h-24 animate-pulse rounded-card bg-[#eceef1]"></div>
+    }
+  </div>
+}
+
+<a
+  routerLink="/transactions/new"
+  aria-label="Thêm giao dịch"
+  class="fixed right-5 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-10 flex size-14 items-center justify-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgba(47,91,234,.35)] md:hidden"
+>
+  <app-icon name="plus" [size]="28" />
+</a>
