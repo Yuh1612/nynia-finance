@@ -5,7 +5,7 @@ import { AuthService } from '../../core/auth.service';
 @Component({
   selector: 'app-login-page',
   template: `
-    <div class="pt-safe flex min-h-dvh flex-col items-center justify-center gap-6 bg-ink px-6 text-center text-white">
+    <div class="pt-safe flex min-h-dvh flex-col items-center justify-center gap-6 bg-hero px-6 text-center text-white">
       <img src="icons/icon-192x192.png" alt="" class="size-20 rounded-[22px]" />
       <div>
         <h1 class="text-2xl font-bold tracking-tight">Sổ Tiền</h1>
@@ -18,7 +18,7 @@ import { AuthService } from '../../core/auth.service';
       }
       <a
         [href]="loginHref()"
-        class="flex h-12 items-center gap-3 rounded-full bg-white px-6 text-[15px] font-semibold text-ink shadow-sm hover:bg-[#f3f4f6]"
+        class="flex h-12 items-center gap-3 rounded-full bg-surface px-6 text-[15px] font-semibold text-ink shadow-sm hover:bg-soft"
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z" />

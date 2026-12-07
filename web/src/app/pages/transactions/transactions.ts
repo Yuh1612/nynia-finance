@@ -22,7 +22,7 @@ const PAGE = 50;
       </header>
 
       <div class="flex flex-col gap-3 md:flex-row">
-        <label class="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-white px-3 text-mute focus-within:border-brand">
+        <label class="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-mute focus-within:border-brand">
           <app-icon name="search" [size]="18" />
           <input
             type="search"
@@ -59,7 +59,7 @@ const PAGE = 50;
               <span>{{ d.label }}</span>
               @if (d.hasStats) { <span class="tabular-nums">{{ signedMoney(d.net) }}</span> }
             </div>
-            <div class="rounded-phone-card bg-white px-4 md:rounded-card md:border md:border-line">
+            <div class="rounded-phone-card bg-surface px-4 md:rounded-card md:border md:border-line">
               @for (t of d.items; track t.id) {
                 <div class="border-b border-soft last:border-b-0"><app-tx-item [tx]="t" stamp="time" /></div>
               }
@@ -77,7 +77,7 @@ const PAGE = 50;
           }
         }
         @if (loading()) {
-          <div class="h-32 animate-pulse rounded-card bg-[#eceef1]" aria-busy="true" aria-label="Đang tải"></div>
+          <div class="h-32 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Đang tải"></div>
         } @else if (hasMore()) {
           <button type="button" class="btn self-center" (click)="load(false)">Xem thêm</button>
         }

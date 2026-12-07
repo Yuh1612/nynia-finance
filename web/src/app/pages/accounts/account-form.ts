@@ -23,17 +23,17 @@ import { MoneyInput } from '../../ui/money-input';
         <div class="card text-sm text-expense" role="alert">{{ loadError() }}</div>
       } @else {
         @if (errors()['_']; as msg) {
-          <div class="rounded-lg bg-[#fdecea] px-4 py-3 text-sm text-expense" role="alert">{{ msg }}</div>
+          <div class="rounded-lg bg-expense-soft px-4 py-3 text-sm text-expense" role="alert">{{ msg }}</div>
         }
 
         @if (existing(); as a) {
-          <div class="flex items-baseline justify-between rounded-phone-card bg-white px-4 py-3">
+          <div class="flex items-baseline justify-between rounded-phone-card bg-surface px-4 py-3">
             <span class="text-sm text-mute">Số dư hiện tại</span>
             <span class="text-lg font-bold tabular-nums">{{ money(a.balance) }}</span>
           </div>
         }
 
-        <section class="flex flex-col gap-4 rounded-phone-card bg-white p-4">
+        <section class="flex flex-col gap-4 rounded-phone-card bg-surface p-4">
           <div>
             <label for="name" class="field-label">Tên</label>
             <input id="name" name="name" class="field" [(ngModel)]="name" maxlength="100" placeholder="VD: VPBank, MoMo, Tiền mặt" autocomplete="off" [attr.aria-invalid]="!!errors()['name'] || null" />
@@ -65,14 +65,14 @@ import { MoneyInput } from '../../ui/money-input';
         </section>
 
         @if (existing(); as a) {
-          <section class="rounded-phone-card bg-white px-4">
+          <section class="rounded-phone-card bg-surface px-4">
             <label class="flex min-h-14 items-center gap-3 border-b border-soft py-3">
               <span class="flex-1 text-sm">
                 Ẩn nguồn tiền này
                 <small class="block text-xs text-mute">Không hiện trong danh sách và ô chọn, nhưng số dư vẫn tính vào tổng</small>
               </span>
               <input type="checkbox" name="archived" class="peer sr-only" [(ngModel)]="archived" />
-              <span aria-hidden="true" class="relative h-6 w-10 shrink-0 rounded-full bg-[#d1d5db] transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-4"></span>
+              <span aria-hidden="true" class="relative h-6 w-10 shrink-0 rounded-full bg-edge transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-surface after:transition peer-checked:after:translate-x-4"></span>
             </label>
             <a [routerLink]="['/transactions']" [queryParams]="{ account: a.id }" class="flex min-h-12 items-center justify-between text-sm">
               Xem {{ a.txCount }} giao dịch <span class="text-mute" aria-hidden="true">›</span>

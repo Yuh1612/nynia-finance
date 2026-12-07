@@ -14,7 +14,7 @@
     </div>
   } @else {
     @if (errors()['_']; as msg) {
-      <div class="rounded-lg bg-[#fdecea] px-4 py-3 text-sm text-expense" role="alert">{{ msg }}</div>
+      <div class="rounded-lg bg-expense-soft px-4 py-3 text-sm text-expense" role="alert">{{ msg }}</div>
     }
     @if (existing()?.status === 'pending') {
       <div class="rounded-lg border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn">Giao dịch đang chờ xác nhận. Kiểm tra lại rồi bấm Lưu để xác nhận.</div>
@@ -27,7 +27,7 @@
           role="radio"
           [attr.aria-checked]="type() === t.value"
           class="h-9 rounded-lg text-[13px] text-ink-2"
-          [class]="type() === t.value ? 'bg-white font-semibold shadow-[0_1px_2px_rgba(0,0,0,.08)]' : ''"
+          [class]="type() === t.value ? 'bg-surface font-semibold shadow-[0_1px_2px_rgba(0,0,0,.08)]' : ''"
           (click)="setType(t.value)"
         >
           {{ t.label }}
@@ -41,14 +41,14 @@
         inputId="amount"
         [(value)]="amount"
         [invalid]="!!errors()['amount']"
-        inputClass="w-full bg-transparent text-center text-[36px] font-bold tracking-tight tabular-nums outline-none placeholder:text-[#c7cbd3]"
+        inputClass="w-full bg-transparent text-center text-[36px] font-bold tracking-tight tabular-nums outline-none placeholder:text-mute/40"
         [class]="type() === 'income' ? 'text-income' : 'text-ink'"
       />
       <div class="text-xs text-mute tabular-nums">{{ amountPreview() }}</div>
       @if (errors()['amount']; as e) { <p class="field-error">{{ e }}</p> }
     </div>
 
-    <section class="flex flex-col gap-4 rounded-phone-card bg-white p-4">
+    <section class="flex flex-col gap-4 rounded-phone-card bg-surface p-4">
       <div>
         <label for="desc" class="field-label">Nội dung</label>
         <input id="desc" name="description" class="field" [(ngModel)]="description" maxlength="200" placeholder="VD: Highlands Coffee" autocomplete="off" />
@@ -102,7 +102,7 @@
       </div>
     </section>
 
-    <section class="rounded-phone-card bg-white px-4">
+    <section class="rounded-phone-card bg-surface px-4">
       <label class="flex min-h-14 items-center gap-3 py-3" [class.opacity-60]="type() === 'transfer'">
         <span class="flex-1 text-sm">
           Không tính vào thu/chi
@@ -120,7 +120,7 @@
         />
         <span
           aria-hidden="true"
-          class="relative h-6 w-10 shrink-0 rounded-full bg-[#d1d5db] transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-4"
+          class="relative h-6 w-10 shrink-0 rounded-full bg-edge transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-surface after:transition peer-checked:after:translate-x-4"
         ></span>
       </label>
     </section>

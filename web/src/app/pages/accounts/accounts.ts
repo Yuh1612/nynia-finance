@@ -28,7 +28,7 @@ import { Avatar } from '../../ui/avatar';
           <a routerLink="/accounts/new" class="btn btn-pri mt-4">Thêm nguồn tiền đầu tiên</a>
         </section>
       } @else {
-        <div class="mb-5 flex items-baseline justify-between rounded-phone-card bg-white px-4 py-3 md:card">
+        <div class="mb-5 flex items-baseline justify-between rounded-phone-card bg-surface px-4 py-3 md:card">
           <span class="text-sm text-mute">Tổng cộng</span>
           <span class="text-lg font-bold tabular-nums">{{ money(total()) }}</span>
         </div>
@@ -37,7 +37,7 @@ import { Avatar } from '../../ui/avatar';
           @for (g of groups(); track g.label) {
             <section>
               <div class="grp-title"><span>{{ g.label }}</span><span class="tabular-nums">{{ money(g.total) }}</span></div>
-              <div class="rounded-phone-card bg-white px-4 md:rounded-card md:border md:border-line">
+              <div class="rounded-phone-card bg-surface px-4 md:rounded-card md:border md:border-line">
                 @for (a of g.items; track a.id) {
                   <ng-container *ngTemplateOutlet="row; context: { $implicit: a }" />
                 }
@@ -49,7 +49,7 @@ import { Avatar } from '../../ui/avatar';
         @if (archived().length) {
           <details class="mt-6">
             <summary class="cursor-pointer px-1 text-sm font-medium text-mute">Đã ẩn ({{ archived().length }})</summary>
-            <div class="mt-2 rounded-phone-card bg-white px-4 opacity-75 md:rounded-card md:border md:border-line">
+            <div class="mt-2 rounded-phone-card bg-surface px-4 opacity-75 md:rounded-card md:border md:border-line">
               @for (a of archived(); track a.id) {
                 <ng-container *ngTemplateOutlet="row; context: { $implicit: a }" />
               }
@@ -62,7 +62,7 @@ import { Avatar } from '../../ui/avatar';
         </p>
       }
     } @else {
-      <div class="h-48 animate-pulse rounded-card bg-[#eceef1]" aria-busy="true" aria-label="Đang tải"></div>
+      <div class="h-48 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Đang tải"></div>
     }
 
     <ng-template #row let-a>

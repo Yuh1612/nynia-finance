@@ -60,7 +60,7 @@ export class TxItem {
 
   protected readonly amountClass = computed(() => {
     const t = this.tx();
-    if (t.status === 'pending') return 'text-[#b54708]';
+    if (t.status === 'pending') return 'text-accent';
     if (t.type === 'transfer' || t.excludeFromStats) return 'text-mute';
     return t.type === 'income' ? 'text-income' : 'text-ink';
   });

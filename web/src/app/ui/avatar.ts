@@ -9,8 +9,9 @@ import { avatarColors, initials } from '../core/format';
     <span
       aria-hidden="true"
       class="flex size-9 items-center justify-center rounded-[10px] text-xs font-bold"
-      [style.background]="colors().bg"
-      [style.color]="colors().fg"
+      [class]="neutral() ? 'bg-soft text-ink-2' : 'avatar-tile'"
+      [style.--av-bg]="neutral() ? null : colors().bg"
+      [style.--av-fg]="neutral() ? null : colors().fg"
       >{{ text() }}</span
     >
   `,
@@ -18,11 +19,10 @@ import { avatarColors, initials } from '../core/format';
 export class Avatar {
   readonly name = input.required<string>();
   readonly colorKey = input(0);
-  /** Overrides the initials, e.g. "⇄" for transfers */
+  /** Overrides the initials, e.g. "⇄" for transfers (shown in neutral grey) */
   readonly label = input<string>();
 
+  protected readonly neutral = computed(() => this.label() === '⇄');
   protected readonly text = computed(() => this.label() ?? initials(this.name()));
-  protected readonly colors = computed(() =>
-    this.label() === '⇄' ? { bg: '#f1f2f4', fg: '#374151' } : avatarColors(this.colorKey()),
-  );
+  protected readonly colors = computed(() => avatarColors(this.colorKey()));
 }

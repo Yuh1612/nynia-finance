@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <div class="pt-safe flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-      <div class="flex size-16 items-center justify-center rounded-full bg-[#fdecea] text-2xl font-bold text-expense" aria-hidden="true">!</div>
+      <div class="flex size-16 items-center justify-center rounded-full bg-expense-soft text-2xl font-bold text-expense" aria-hidden="true">!</div>
       <h1 class="text-xl font-bold">Tài khoản này không có quyền</h1>
       <p class="max-w-sm text-sm text-mute">
         Sổ Tiền chỉ dành cho một tài khoản Google. Nếu bạn là chủ app, hãy đăng nhập lại bằng đúng Gmail đã cấu hình

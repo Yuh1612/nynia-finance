@@ -28,10 +28,10 @@ interface Draft {
       </header>
 
       @if (draft(); as d) {
-        <form (ngSubmit)="save()" class="mb-5 flex flex-col gap-4 rounded-phone-card bg-white p-4 md:card" novalidate>
+        <form (ngSubmit)="save()" class="mb-5 flex flex-col gap-4 rounded-phone-card bg-surface p-4 md:card" novalidate>
           <h2 class="font-semibold">{{ d.id ? 'Sửa danh mục' : 'Danh mục mới' }}</h2>
           @if (errors()['_']; as msg) {
-            <div class="rounded-lg bg-[#fdecea] px-3 py-2 text-sm text-expense" role="alert">{{ msg }}</div>
+            <div class="rounded-lg bg-expense-soft px-3 py-2 text-sm text-expense" role="alert">{{ msg }}</div>
           }
           <div class="grid grid-cols-[72px_1fr] gap-3">
             <div>
@@ -71,7 +71,7 @@ interface Draft {
           @for (g of groups(); track g.kind) {
             <section>
               <div class="grp-title"><span>{{ g.label }}</span><span>{{ g.items.length }}</span></div>
-              <div class="rounded-phone-card bg-white px-4 md:rounded-card md:border md:border-line">
+              <div class="rounded-phone-card bg-surface px-4 md:rounded-card md:border md:border-line">
                 @for (c of g.items; track c.id) {
                   <button type="button" class="flex min-h-12 w-full items-center gap-3 border-b border-soft py-2 text-left last:border-b-0" (click)="edit(c)">
                     <span class="flex size-9 items-center justify-center rounded-[10px] bg-soft text-lg" aria-hidden="true">{{ c.icon || '•' }}</span>
@@ -89,7 +89,7 @@ interface Draft {
       } @else if (categories.error()) {
         <div class="card text-sm text-expense" role="alert">Không tải được danh mục.</div>
       } @else {
-        <div class="h-48 animate-pulse rounded-card bg-[#eceef1]" aria-busy="true" aria-label="Đang tải"></div>
+        <div class="h-48 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Đang tải"></div>
       }
     </div>
   `,
