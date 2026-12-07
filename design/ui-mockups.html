@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI mẫu – Sổ Tiền (finance.nynia.art)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--line:#E5E7EB;--soft:#F1F2F4;--ink:#111827;--ink2:#374151;--mute:#6B7280;--blue:#2F5BEA;--blue-d:#1E3FB0;--blue-s:#EEF2FE;--orange:#E8833A;--green:#0F7B5F;--red:#B42318;--warn-bg:#FFF8F1;--warn-line:#F5D9BD;--warn:#7A4A1E}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEF;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+a{color:var(--blue);text-decoration:none}
+button{font:inherit;cursor:pointer}
+.doc{max-width:1500px;margin:0 auto;padding:40px 24px 80px}
+.doc>h1{font-size:34px;margin:0 0 6px;letter-spacing:-.02em}
+.doc>p{color:var(--mute);margin:0 0 8px;max-width:900px;line-height:1.5}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 40px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink2)}
+.sec-title{font-size:26px;margin:48px 0 6px;letter-spacing:-.02em}
+.sec-sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+.label{font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px}
+/* web frame */
+.browser{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(17,24,39,.12);overflow:hidden;margin-bottom:40px}
+.browser .bar{height:36px;background:#F3F4F6;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:var(--mute)}
+.browser .bar i{width:10px;height:10px;border-radius:5px;background:#D1D5DB;display:inline-block}
+.browser .bar span{margin-left:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+.app{display:flex;flex-wrap:wrap;background:var(--bg);min-height:900px}
+.side{flex:1 1 220px;max-width:260px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:700;font-size:20px;padding:0 12px 24px;letter-spacing:-.02em}
+.side a{padding:10px 12px;border-radius:8px;color:var(--ink2);font-size:14px}
+.side a.on{background:var(--blue-s);color:var(--blue-d);font-weight:600}
+.side .me{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.main{flex:999 1 560px;min-width:0;padding:32px;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.head h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.head p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.card h3{margin:0;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.grid-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.kpi .k{font-size:13px;color:var(--mute)}.kpi .v{font-size:24px;font-weight:700;margin-top:8px}.kpi .s{font-size:13px;color:var(--mute);margin-top:6px}
+.kpi.dark{background:var(--ink);color:#fff;border:0}.kpi.dark .k{color:#C7CBD3}.kpi.dark .v{font-size:28px}.kpi.dark .s{color:#9FE3C8}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;font-size:14px;color:var(--ink)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.sm{height:36px;padding:0 12px;font-size:13px}
+.btn.danger{color:var(--red);border-color:#F3C0BA}
+.bar-bg{height:8px;background:var(--soft);border-radius:4px}.bar-fg{height:8px;border-radius:4px;background:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-size:12px;font-weight:500;padding:8px}
+td{padding:10px 8px;border-top:1px solid var(--soft)}
+.pill{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}.mute{color:var(--mute)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.warnbox{background:var(--warn-bg);border:1px solid var(--warn-line)}
+.noti{background:#fff;border:1px solid #F1E2D2;border-radius:10px;padding:12px}
+input.field{height:40px;border:1px solid #D1D5DB;border-radius:8px;padding:0 12px;background:#F9FAFB;font-size:13px;flex:1;min-width:0}
+.tog{display:inline-block;width:40px;height:24px;border-radius:12px;background:#D1D5DB;position:relative;flex-shrink:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:.15s}
+.tog.on{background:var(--blue)}.tog.on::after{left:19px}
+/* phones */
+.phones{display:flex;flex-wrap:wrap;gap:40px}
+.phone-wrap{display:flex;flex-direction:column;gap:10px}
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg);border:10px solid #111827;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 10px 30px rgba(17,24,39,.18)}
+.phone .body{flex:1;overflow-y:auto;padding:44px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.phone h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.phone .c{background:#fff;border-radius:16px;padding:14px}
+.phone .list{background:#fff;border-radius:16px;padding:0 14px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--soft)}
+.li:last-child{border-bottom:0}
+.av{width:36px;height:36px;border-radius:10px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.li .t{flex:1;min-width:0}.li .t b{display:block;font-size:14px;font-weight:500}.li .t small{font-size:12px;color:var(--mute)}
+.li .a{font-size:14px;font-weight:600}
+.grp{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:0 4px 6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tabs{height:78px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:8px;flex-shrink:0}
+.tabs a{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute)}
+.tabs a.on{color:var(--blue-d);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto}
+.chip{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:13px;white-space:nowrap;font-weight:500;color:var(--ink2)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fab{position:absolute;right:18px;bottom:96px;width:56px;height:56px;border-radius:28px;border:0;background:var(--blue);color:#fff;font-size:28px;box-shadow:0 6px 16px rgba(47,91,234,.35)}
+.setrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:14px}
+.setrow:last-child{border-bottom:0}
+.setrow .t{flex:1}.setrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{height:36px;border:0;border-radius:8px;background:transparent;font-size:13px;color:var(--ink2)}
+.seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.flabel{font-size:12px;color:var(--mute);margin-bottom:4px}
+.fval{font-size:15px;padding:10px 0;border-bottom:1px solid var(--soft)}
+.note{font-size:13px;color:var(--mute);line-height:1.5;max-width:390px}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>UI mẫu – Sổ Tiền</h1>
+  <p>App quản lý tài chính cá nhân · <b>finance.nynia.art</b> · Web + PWA trên iPhone. Số liệu trong mẫu là số minh hoạ. Nguồn tiền theo câu trả lời: VPBank, BIDV, MoMo, Dragon Capital, SSI (cổ phiếu), tiền mặt.</p>
+  <p>File này mở trực tiếp bằng trình duyệt, không cần server. Các nút lọc, công tắc trên mobile bấm thử được.</p>
+  <nav class="toc">
+    <a href="#web1">Web · Tổng quan</a><a href="#web2">Web · Webhook &amp; Token</a><a href="#mobile">Mobile (8 màn)</a>
+  </nav>
+
+  <!-- ============ WEB 1 ============ -->
+  <h2 class="sec-title" id="web1">Web · Tổng quan</h2>
+  <p class="sec-sub">Màn hình chính khi mở trên máy tính.</p>
+  <div class="browser">
+    <div class="bar"><i></i><i></i><i></i><span>https://finance.nynia.art</span></div>
+    <div class="app">
+      <nav class="side" data-side="0"></nav>
+      <main class="main">
+        <div class="head">
+          <div><h2>Tổng quan</h2><p>Tháng 12/2026 · cập nhật lần cuối 09:41 qua webhook</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Tháng 12/2026 ▾</button><button class="btn pri">+ Thêm giao dịch</button></div>
+        </div>
+        <div class="grid-kpi">
+          <div class="card kpi dark"><div class="k">Tổng tài sản</div><div class="v num">593.570.000 ₫</div><div class="s">+4,2% so với tháng trước</div></div>
+          <div class="card kpi"><div class="k">Thu tháng này</div><div class="v pos num">+38.500.000 ₫</div><div class="s">12 giao dịch</div></div>
+          <div class="card kpi"><div class="k">Chi tháng này</div><div class="v neg num">−14.230.000 ₫</div><div class="s">47 giao dịch · 3 giao dịch không tính</div></div>
+          <div class="card kpi"><div class="k">Lãi/lỗ chứng khoán</div><div class="v pos num">+20.100.000 ₫</div><div class="s">+9,1% trên 220 tr tiền đã nạp</div></div>
+        </div>
+        <div class="grid-2">
+          <section class="card">
+            <div class="row"><h3>Thu – Chi 6 tháng</h3>
+              <div style="display:flex;gap:16px;font-size:13px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--blue)"></span> Thu</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--orange)"></span> Chi</span></div>
+            </div>
+            <div id="chart" role="img" aria-label="Biểu đồ thu chi 6 tháng" style="display:flex;align-items:flex-end;gap:12px;height:200px;margin-top:20px;border-bottom:1px solid var(--line);padding:0 8px"></div>
+            <div id="chartx" style="display:flex;gap:12px;padding:8px 8px 0;font-size:12px;color:var(--mute)"></div>
+          </section>
+          <section class="card">
+            <div class="row"><h3>Phân bổ theo nguồn tiền</h3><a href="#" style="font-size:13px">Quản lý</a></div>
+            <div id="alloc" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"></div>
+          </section>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+          <section class="card" style="flex:999 1 560px">
+            <div class="row"><h3>Giao dịch gần đây</h3><a href="#" style="font-size:13px">Xem tất cả</a></div>
+            <div style="overflow-x:auto;margin-top:12px"><table style="min-width:680px">
+              <thead><tr><th>Thời gian</th><th>Nội dung</th><th>Nguồn</th><th>Danh mục</th><th>Ghi bởi</th><th style="text-align:right">Số tiền</th></tr></thead>
+              <tbody id="txtable"></tbody></table></div>
+          </section>
+          <section class="card warnbox" style="flex:1 1 300px">
+            <h3>Chờ xác nhận (2)</h3>
+            <p style="margin:6px 0 14px;font-size:13px;color:var(--warn)">Thông báo nhận qua webhook nhưng chưa đọc được chắc chắn.</p>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="noti"><div class="mute" style="font-size:12px">MoMo · 08:12</div>
+                <div class="mono" style="font-size:13px;margin-top:4px;color:var(--ink2)">Bạn vừa nhận được tiền từ NGUYEN VAN A. Mở app để xem chi tiết.</div>
+                <div style="font-size:12px;color:#B54708;margin-top:6px">Không có số tiền trong thông báo</div>
+                <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri sm">Nhập số tiền</button><button class="btn sm">Bỏ qua</button></div></div>
+              <div class="noti"><div class="mute" style="font-size:12px">BIDV SmartBanking · Hôm qua 21:30</div>
+                <div class="mono" style="font-size:13px;margin-top:4px;color:var(--ink2)">TK 2131xxx | GD: +5,000,000VND 03/12/26 21:30 | SD: 82,800,000VND | ND: CHUYEN TIEN TU VPB</div>
+                <div style="font-size:12px;color:#B54708;margin-top:6px">Có thể là chuyển nội bộ VPBank → BIDV</div>
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri sm">Đánh dấu chuyển nội bộ</button><button class="btn sm">Là thu nhập</button></div></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ WEB 2 ============ -->
+  <h2 class="sec-title" id="web2">Web · Webhook &amp; Token</h2>
+  <p class="sec-sub">Lấy URL + token ở đây để dán vào Phím tắt (Shortcuts) trên iPhone. Không cần thiết lập gì khác trên app.</p>
+  <div class="browser">
+    <div class="bar"><i></i><i></i><i></i><span>https://finance.nynia.art/settings/webhook</span></div>
+    <div class="app">
+      <nav class="side" data-side="5"></nav>
+      <main class="main" style="max-width:1220px">
+        <div class="head"><div><h2>Webhook &amp; Token</h2><p>Phím tắt bắt thông báo của VPBank NEO / BIDV SmartBanking / MoMo → gửi nguyên văn về đây.</p></div></div>
+        <div class="grid-2">
+          <section class="card" style="display:flex;flex-direction:column;gap:14px">
+            <h3>Địa chỉ nhận</h3>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)">Webhook URL
+              <div style="display:flex;gap:8px"><input class="field mono" readonly value="https://finance.nynia.art/api/hook/notify"><button class="btn sm" style="height:40px">Sao chép</button></div></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)">Token (header Authorization: Bearer …)
+              <div style="display:flex;gap:8px"><input class="field mono" readonly value="fin_••••••••••••••••3f9a"><button class="btn sm" style="height:40px">Hiện</button><button class="btn sm danger" style="height:40px">Tạo lại</button></div></label>
+            <div class="mute" style="font-size:13px">Tạo lúc 01/12/2026 · dùng lần cuối 09:41 hôm nay · 214 lần gọi tháng này</div>
+            <div class="mute" style="font-size:13px">Token chỉ hiện đầy đủ 1 lần lúc tạo; server chỉ lưu bản băm (hash).</div>
+          </section>
+          <section class="card" style="background:#0F172A;border:0;color:#E5E7EB">
+            <h3 style="color:#fff">Phím tắt gửi gì lên?</h3>
+<pre class="mono" style="margin:14px 0 0;font-size:12.5px;line-height:1.6;white-space:pre-wrap;color:#CBD5E1">POST /api/hook/notify
+Authorization: Bearer fin_…3f9a
+Content-Type: application/json
+
+{
+  "app":   "VPBank NEO",
+  "title": "Biến động số dư",
+  "body":  "TK 1234xxx -59,000 VND 04/12 08:05
+            SD 145,191,000 VND ND HIGHLANDS",
+  "received_at": "2026-12-04T08:05:12+07:00"
+}</pre>
+            <p style="margin:12px 0 0;font-size:13px;color:#9CA3AF">Server lưu nguyên văn, rồi tách: số tiền, dấu +/−, số dư (nếu có), nội dung → gợi ý danh mục. Chỉ cần "body" là đủ, các trường khác không bắt buộc.</p>
+          </section>
+        </div>
+        <section class="card">
+          <div class="row"><h3>Quy tắc nhận diện theo app</h3><button class="btn sm">+ Thêm quy tắc</button></div>
+          <div style="overflow-x:auto;margin-top:12px"><table style="min-width:760px">
+            <thead><tr><th>App gửi thông báo</th><th>Ghi vào nguồn tiền</th><th>Mẫu nhận diện (regex)</th><th>Đọc đúng</th><th>Bật</th></tr></thead>
+            <tbody id="rules"></tbody></table></div>
+        </section>
+        <section class="card">
+          <h3>Nhật ký webhook</h3>
+          <div id="logs" style="margin-top:8px"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ MOBILE ============ -->
+  <h2 class="sec-title" id="mobile">Mobile · PWA trên iPhone</h2>
+  <p class="sec-sub">Mở finance.nynia.art trên Safari → Chia sẻ → "Thêm vào Màn hình chính". Mở app sẽ hỏi Face ID trước.</p>
+  <div class="phones">
+
+    <!-- 0 Lock -->
+    <div class="phone-wrap"><div class="label">0 · Khoá bằng Face ID</div>
+      <div class="phone" style="background:#111827;color:#fff">
+        <div class="body" style="align-items:center;justify-content:center;gap:18px;text-align:center">
+          <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#9FB4FF" stroke-width="1.5"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 15.5c1.7 1.3 4.3 1.3 6 0"/></svg>
+          <div style="font-size:22px;font-weight:700">Sổ Tiền</div>
+          <div style="color:#C7CBD3;font-size:14px;max-width:260px">Mở khoá bằng Face ID để xem số dư</div>
+          <button class="btn pri" style="height:48px;padding:0 24px;border-radius:24px;margin-top:12px">Mở khoá</button>
+          <a href="#" style="color:#9FB4FF;font-size:13px">Đăng nhập lại bằng Google</a>
+        </div>
+      </div>
+      <div class="note">Face ID trên web = passkey (WebAuthn). Phiên đăng nhập Google vẫn giữ, nhưng mỗi lần mở app hoặc sau X phút không dùng thì phải quét mặt.</div>
+    </div>
+
+    <!-- 1 Home -->
+    <div class="phone-wrap"><div class="label">1 · Tổng quan</div>
+      <div class="phone">
+        <div class="body">
+          <div class="row"><div><div class="mute" style="font-size:13px">Chào buổi sáng</div><h2>Tổng quan</h2></div>
+            <button aria-label="Tài khoản" style="width:44px;height:44px;border-radius:22px;border:0;background:#DDE4FB;color:var(--blue-d);font-weight:700">N</button></div>
+          <section style="background:var(--ink);color:#fff;border-radius:20px;padding:20px">
+            <div style="font-size:13px;color:#C7CBD3">Tổng tài sản</div>
+            <div class="num" style="font-size:32px;font-weight:700;letter-spacing:-.02em;margin-top:6px">593.570.000 ₫</div>
+            <div style="font-size:13px;color:#9FE3C8;margin-top:4px">+24.270.000 ₫ tháng này</div>
+            <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:16px;gap:2px">
+              <div style="flex:240.1;background:#7C9BFF"></div><div style="flex:231.47;background:#E8833A"></div><div style="flex:120;background:#9FE3C8"></div><div style="flex:2;background:#C7CBD3"></div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:#C7CBD3"><span>■ Chứng khoán 40%</span><span>■ Ngân hàng &amp; ví 39%</span><span>■ Quỹ 20%</span><span>■ Tiền mặt 1%</span></div>
+          </section>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="c"><div class="mute" style="font-size:12px">Thu T12</div><div class="pos" style="font-size:18px;font-weight:700;margin-top:4px">+38,5 tr</div></div>
+            <div class="c"><div class="mute" style="font-size:12px">Chi T12</div><div class="neg" style="font-size:18px;font-weight:700;margin-top:4px">−14,2 tr</div>
+              <div class="bar-bg" style="height:4px;margin-top:8px"><div class="bar-fg" style="height:4px;width:71%;background:var(--orange)"></div></div>
+              <div class="mute" style="font-size:11px;margin-top:4px">71% hạn mức 20 tr</div></div>
+          </div>
+          <a href="#" class="warnbox" style="display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 14px;color:var(--warn);font-size:14px">
+            <span style="width:24px;height:24px;border-radius:12px;background:var(--orange);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center">2</span><span style="flex:1">thông báo chờ xác nhận</span><span>›</span></a>
+          <section class="list"><div class="row" style="padding:10px 0"><b style="font-size:15px">Gần đây</b><a href="#" style="font-size:13px">Tất cả</a></div><div data-tx="home"></div></section>
+        </div>
+        <nav class="tabs" data-tabs="0"></nav>
+      </div>
+    </div>
+
+    <!-- 2 Accounts -->
+    <div class="phone-wrap"><div class="label">2 · Nguồn tiền</div>
+      <div class="phone">
+        <div class="body">
+          <div class="row"><h2>Nguồn tiền</h2><button class="btn pri" style="border-radius:20px">+ Thêm</button></div>
+          <section><div class="grp"><span>Ngân hàng &amp; ví</span><span>233.470.000 ₫</span></div><div class="list" id="cash"></div></section>
+          <section><div class="grp"><span>Quỹ mở</span><span>120.000.000 ₫</span></div>
+            <div class="list"><div class="li"><span class="av" style="background:#E0F2FE;color:#075985">DC</span><div class="t"><b>Dragon Capital · DCDS</b><small>1.412,5 CCQ × NAV 84.956 ₫</small></div><div style="text-align:right"><div class="a num">120.000.000</div><div class="pos" style="font-size:12px">+8,4%</div></div></div></div></section>
+          <section><div class="grp"><span>Chứng khoán</span><span>240.100.000 ₫</span></div>
+            <div class="list"><a href="#m-stock" class="li" style="color:inherit"><span class="av" style="background:#FEF3C7;color:#92400E">SSI</span><div class="t"><b>SSI · 3 mã cổ phiếu</b><small>Đã nạp 220 tr · lãi +20,1 tr (+9,1%)</small></div><span class="mute">›</span></a></div></section>
+          <section><div class="grp"><span>Khác</span><span>2.000.000 ₫</span></div>
+            <div class="list"><div class="li"><span class="av" style="background:var(--soft);color:var(--ink2)">₫</span><div class="t"><b>Tiền mặt</b><small>Nhập tay</small></div><span class="a num">2.000.000</span></div></div></section>
+          <div class="note" style="font-size:12px">Sau này thêm loại mới (tiết kiệm có kỳ hạn, vàng, ngoại tệ…) chỉ là một "loại nguồn tiền" mới.</div>
+        </div>
+        <nav class="tabs" data-tabs="1"></nav>
+      </div>
+    </div>
+
+    <!-- 3 Stock detail -->
+    <div class="phone-wrap" id="m-stock"><div class="label">3 · Chứng khoán SSI: vốn và lãi/lỗ</div>
+      <div class="phone">
+        <div class="body">
+          <div class="row"><a href="#" style="font-size:15px">‹ Nguồn tiền</a><button class="btn sm">Sửa</button></div>
+          <h2>SSI · Chứng khoán</h2>
+          <section class="c">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div><div class="mute" style="font-size:12px">Tiền đã nạp (gốc)</div><div class="num" style="font-size:18px;font-weight:700;margin-top:2px">220.000.000</div></div>
+              <div><div class="mute" style="font-size:12px">Giá trị hiện tại</div><div class="num" style="font-size:18px;font-weight:700;margin-top:2px">240.100.000</div></div>
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--soft);display:flex;justify-content:space-between;align-items:baseline">
+              <span class="mute" style="font-size:13px">Lãi/lỗ so với gốc</span><span class="pos num" style="font-size:20px;font-weight:700">+20.100.000 (+9,1%)</span></div>
+            <div class="mute" style="font-size:12px;margin-top:6px">= cổ phiếu 236.700.000 + tiền chờ mua 3.400.000 − gốc</div>
+          </section>
+          <section><div class="grp"><span>Đang nắm giữ</span><span>giá 15:00 04/12</span></div><div class="list" id="stocks"></div></section>
+          <section class="c" style="display:flex;flex-direction:column;gap:8px">
+            <b style="font-size:14px">Nạp / rút tiền vào TK chứng khoán</b>
+            <div class="li" style="padding:6px 0"><div class="t"><b>Nạp từ VPBank</b><small>01/12/2026</small></div><span class="a num">+20.000.000</span></div>
+            <div class="li" style="padding:6px 0"><div class="t"><b>Nạp từ BIDV</b><small>15/10/2026</small></div><span class="a num">+50.000.000</span></div>
+            <button class="btn sm" style="align-self:flex-start">+ Ghi nạp/rút</button>
+          </section>
+        </div>
+        <nav class="tabs" data-tabs="1"></nav>
+      </div>
+      <div class="note">Nhập tay: tổng tiền đã nạp, mã + số lượng + giá vốn. App tự lấy giá thị trường mỗi ngày để tính giá trị và lãi/lỗ (nếu nguồn giá lỗi thì hiện giá cũ kèm giờ cập nhật).</div>
+    </div>
+
+    <!-- 4 Transactions -->
+    <div class="phone-wrap"><div class="label">4 · Giao dịch (bấm thử bộ lọc)</div>
+      <div class="phone">
+        <div class="body">
+          <h2>Giao dịch</h2>
+          <label style="display:flex;align-items:center;gap:8px;height:44px;background:#fff;border-radius:12px;padding:0 12px;color:var(--mute);font-size:14px">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input placeholder="Tìm nội dung, số tiền…" aria-label="Tìm giao dịch" style="flex:1;border:0;outline:0;font:inherit;background:transparent"></label>
+          <div class="chips" id="chips"></div>
+          <div id="days" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <button class="fab" aria-label="Thêm giao dịch">+</button>
+        <nav class="tabs" data-tabs="2"></nav>
+      </div>
+      <div class="note">Giao dịch "không tính" (chuyển nội bộ, nạp chứng khoán, cho mượn…) vẫn hiện trong danh sách và vẫn cập nhật số dư, nhưng không vào thống kê thu/chi.</div>
+    </div>
+
+    <!-- 5 Tx detail / add -->
+    <div class="phone-wrap"><div class="label">5 · Chi tiết / thêm giao dịch tay</div>
+      <div class="phone">
+        <div class="body">
+          <div class="row"><a href="#" style="font-size:15px">Huỷ</a><b>Giao dịch</b><a href="#" style="font-size:15px;font-weight:600">Lưu</a></div>
+          <div class="seg" id="seg"></div>
+          <div style="text-align:center;padding:6px 0"><div class="num" id="amt" style="font-size:36px;font-weight:700;letter-spacing:-.02em">−59.000 ₫</div></div>
+          <section class="c" style="padding:4px 14px">
+            <div style="padding:8px 0"><div class="flabel">Nội dung</div><div class="fval" style="border:0;padding:2px 0">Highlands Coffee</div></div>
+            <div style="padding:8px 0;border-top:1px solid var(--soft)"><div class="flabel">Nguồn tiền</div><div style="font-size:15px">VPBank ›</div></div>
+            <div style="padding:8px 0;border-top:1px solid var(--soft)"><div class="flabel">Danh mục</div><div style="font-size:15px">Ăn uống ›</div></div>
+            <div style="padding:8px 0;border-top:1px solid var(--soft)"><div class="flabel">Thời gian</div><div style="font-size:15px">04/12/2026 08:05</div></div>
+            <div style="padding:8px 0;border-top:1px solid var(--soft)"><div class="flabel">Ghi chú</div><div class="mute" style="font-size:15px">Thêm ghi chú…</div></div>
+          </section>
+          <section class="c" style="padding:4px 14px">
+            <div class="setrow"><div class="t">Không tính vào thu/chi<small>Vẫn trừ/cộng số dư, nhưng bỏ khỏi báo cáo</small></div><button class="tog" data-tog aria-label="Không tính vào thu chi"></button></div>
+          </section>
+          <details class="c" style="font-size:13px"><summary style="cursor:pointer;font-weight:600">Thông báo gốc (webhook)</summary>
+            <div class="mono" style="margin-top:8px;color:var(--ink2)">[VPBank NEO] TK 1234xxx -59,000 VND 04/12 08:05 SD 145,191,000 VND ND HIGHLANDS</div></details>
+          <button class="btn danger" style="height:44px">Xoá giao dịch</button>
+        </div>
+      </div>
+      <div class="note">Cùng một màn dùng cho thêm tay (nút + ở màn Giao dịch) và sửa giao dịch đến từ webhook. Loại "Chuyển" thì chọn nguồn đi và nguồn đến, tự không tính vào thu/chi.</div>
+    </div>
+
+    <!-- 6 Report -->
+    <div class="phone-wrap"><div class="label">6 · Báo cáo tháng</div>
+      <div class="phone">
+        <div class="body">
+          <div class="row"><h2>Báo cáo</h2><div style="display:flex;align-items:center"><button aria-label="Tháng trước" style="width:40px;height:40px;border:0;background:none;font-size:20px">‹</button><b style="font-size:14px">12/2026</b><button aria-label="Tháng sau" style="width:40px;height:40px;border:0;background:none;font-size:20px">›</button></div></div>
+          <section class="c" style="display:flex;align-items:center;gap:16px">
+            <div role="img" aria-label="Biểu đồ tròn chi tiêu theo danh mục" style="width:120px;height:120px;border-radius:60px;background:conic-gradient(#2F5BEA 0 34%,#E8833A 34% 56%,#0F7B5F 56% 72%,#7C3AED 72% 86%,#9CA3AF 86% 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <div style="width:80px;height:80px;border-radius:40px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="mute" style="font-size:11px">Đã chi</span><b style="font-size:15px">14,2 tr</b></div></div>
+            <div id="cats" style="display:flex;flex-direction:column;gap:6px;font-size:13px;flex:1"></div>
+          </section>
+          <section class="c"><b style="font-size:15px">Hạn mức theo danh mục</b><div id="budgets" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"></div></section>
+          <section class="c"><b style="font-size:15px">Chi theo nguồn tiền</b>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;font-size:13px">
+              <div style="background:#F7F8FA;border-radius:10px;padding:10px"><div class="mute">VPBank</div><b>8,1 tr</b></div>
+              <div style="background:#F7F8FA;border-radius:10px;padding:10px"><div class="mute">BIDV</div><b>3,0 tr</b></div>
+              <div style="background:#F7F8FA;border-radius:10px;padding:10px"><div class="mute">MoMo</div><b>3,1 tr</b></div></div></section>
+        </div>
+        <nav class="tabs" data-tabs="3"></nav>
+      </div>
+    </div>
+
+    <!-- 7 Settings -->
+    <div class="phone-wrap"><div class="label">7 · Cài đặt: cảnh báo, danh mục, bảo mật</div>
+      <div class="phone">
+        <div class="body">
+          <h2>Cài đặt</h2>
+          <section><div class="grp"><span>Cảnh báo chi tiêu</span></div>
+            <div class="list">
+              <div class="setrow"><div class="t">Tổng chi tháng vượt<small>Gửi thông báo đẩy lên iPhone</small></div><b class="num">20.000.000</b><button class="tog on" data-tog aria-label="Bật cảnh báo tổng chi"></button></div>
+              <div class="setrow"><div class="t">Mua sắm vượt<small>Theo danh mục</small></div><b class="num">3.000.000</b><button class="tog on" data-tog aria-label="Bật cảnh báo mua sắm"></button></div>
+              <div class="setrow"><div class="t">Một giao dịch lớn hơn<small>Báo ngay khi webhook nhận</small></div><b class="num">2.000.000</b><button class="tog" data-tog aria-label="Bật cảnh báo giao dịch lớn"></button></div>
+              <div class="setrow"><div class="t" style="color:var(--blue)">+ Thêm cảnh báo</div></div>
+            </div></section>
+          <section><div class="grp"><span>Dữ liệu</span></div>
+            <div class="list">
+              <div class="setrow"><div class="t">Danh mục<small>12 mục có sẵn · 2 mục tự tạo</small></div><span class="mute">›</span></div>
+              <div class="setrow"><div class="t">Webhook &amp; Token<small>Dùng lần cuối 09:41</small></div><span class="mute">›</span></div>
+              <div class="setrow"><div class="t">Sao lưu<small>Tự động hằng ngày · 03:00</small></div><span class="mute">›</span></div>
+            </div></section>
+          <section><div class="grp"><span>Bảo mật</span></div>
+            <div class="list">
+              <div class="setrow"><div class="t">Khoá bằng Face ID<small>Passkey trên iPhone này</small></div><button class="tog on" data-tog aria-label="Khoá bằng Face ID"></button></div>
+              <div class="setrow"><div class="t">Tự khoá sau<small>Khi không dùng</small></div><b>5 phút ›</b></div>
+              <div class="setrow"><div class="t">Ẩn số dư khi mở app<small>Chạm để hiện</small></div><button class="tog" data-tog aria-label="Ẩn số dư"></button></div>
+            </div></section>
+        </div>
+        <nav class="tabs" data-tabs="3"></nav>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const vn = (v) => Math.abs(v).toLocaleString('vi-VN');
+const sign = (v) => (v > 0 ? '+' : '−') + vn(v);
+
+// sidebar
+const sideItems = ['Tổng quan','Nguồn tiền','Giao dịch','Báo cáo','Chứng khoán','Webhook &amp; Token','Cài đặt'];
+document.querySelectorAll('[data-side]').forEach((el) => {
+  const on = +el.dataset.side;
+  el.innerHTML = '<div class="brand">Sổ Tiền</div>' + sideItems.map((s, i) => `<a href="#" class="${i === on ? 'on' : ''}">${s}</a>`).join('') +
+    '<div class="me">Đăng nhập bằng Google<br><span style="color:var(--ink);font-weight:500">ban@gmail.com</span></div>';
+});
+
+// tab bar
+const icons = [
+  '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+  '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+];
+const tabNames = ['Tổng quan','Nguồn tiền','Giao dịch','Báo cáo'];
+document.querySelectorAll('[data-tabs]').forEach((el) => {
+  const on = +el.dataset.tabs;
+  el.innerHTML = tabNames.map((n, i) => `<a href="#" class="${i === on ? 'on' : ''}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icons[i]}</svg>${n}</a>`).join('');
+});
+
+// web chart
+const months = [['T7',32,18],['T8',35,22],['T9',33,16],['T10',41,25],['T11',36,19],['T12',38.5,14.2]];
+document.getElementById('chart').innerHTML = months.map(([, i, e]) =>
+  `<div style="flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%"><div style="width:18px;border-radius:4px 4px 0 0;background:var(--blue);height:${i / 45 * 180}px"></div><div style="width:18px;border-radius:4px 4px 0 0;background:var(--orange);height:${e / 45 * 180}px"></div></div>`).join('');
+document.getElementById('chartx').innerHTML = months.map(([m]) => `<span style="flex:1;text-align:center">${m}</span>`).join('');
+
+// allocation
+const acc = [['SSI','Chứng khoán',240.1],['VPBank','Ngân hàng',145.25],['Dragon Capital','Quỹ mở',120],['BIDV','Ngân hàng',82.8],['MoMo','Ví điện tử',3.42],['Tiền mặt','Tiền mặt',2]];
+document.getElementById('alloc').innerHTML = acc.map(([n, k, v]) =>
+  `<div style="display:grid;grid-template-columns:140px minmax(0,1fr) 130px;align-items:center;gap:12px;font-size:14px"><div><div style="font-weight:500">${n}</div><div class="mute" style="font-size:12px">${k}</div></div><div class="bar-bg"><div class="bar-fg" style="width:${Math.max(2, v / 240.1 * 100)}%"></div></div><span class="num" style="text-align:right">${vn(Math.round(v * 1e6))} ₫</span></div>`).join('');
+
+// web tx table
+const tx = [
+  ['Hôm nay 09:41','Grab – đi làm','MoMo','Di chuyển','Webhook',-62000,false],
+  ['Hôm nay 08:05','Highlands Coffee','VPBank','Ăn uống','Webhook',-59000,false],
+  ['03/12 21:30','VPBank → BIDV','Chuyển nội bộ','Không tính','Webhook',5000000,true],
+  ['03/12 18:20','Lương tháng 12','BIDV','Thu nhập','Webhook',35000000,false],
+  ['01/12 10:00','Nạp tiền vào SSI','VPBank → SSI','Không tính','Thủ công',-20000000,true],
+  ['02/12 07:30','Điện EVN tháng 11','BIDV','Hoá đơn','Webhook',-1240000,false]
+];
+document.getElementById('txtable').innerHTML = tx.map(([t, d, s, c, via, v, ex]) =>
+  `<tr style="${ex ? 'color:var(--mute)' : ''}"><td class="mute" style="white-space:nowrap">${t}</td><td>${d}</td><td>${s}</td><td><span class="pill">${c}</span></td><td class="mute" style="font-size:12px">${via}</td><td class="num ${!ex && v > 0 ? 'pos' : ''}" style="text-align:right;font-weight:600">${ex ? vn(v) : sign(v)} ₫</td></tr>`).join('');
+
+// rules
+const rules = [
+  ['VPBank NEO','VPBank','TK \\S+ ([+-][\\d,]+) VND','96%',true],
+  ['BIDV SmartBanking','BIDV','GD: ([+-][\\d,]+)VND','100%',true],
+  ['MoMo','MoMo','(nhận được|thanh toán) ([\\d.]+)đ','71%',true]
+];
+document.getElementById('rules').innerHTML = rules.map(([a, s, p, r, on]) =>
+  `<tr><td style="font-weight:500">${a}</td><td>${s}</td><td class="mono" style="font-size:12px">${p}</td><td>${r}</td><td><button class="tog ${on ? 'on' : ''}" data-tog aria-label="Bật quy tắc ${a}"></button></td></tr>`).join('');
+
+// logs
+const logs = [
+  ['04/12 09:41','MoMo','−62.000 ₫ · Grab → Di chuyển','Đã ghi','#E7F6EF','#0B5E48'],
+  ['04/12 08:12','MoMo','Không tìm thấy số tiền','Chờ xác nhận','#FFF1E3','#8A3B05'],
+  ['04/12 08:05','VPBank NEO','−59.000 ₫ · Highlands → Ăn uống','Đã ghi','#E7F6EF','#0B5E48'],
+  ['04/12 07:58','Không rõ','Token sai – từ chối','401','#FDECEA','#9B1C13']
+];
+document.getElementById('logs').innerHTML = logs.map(([t, a, r, s, bg, fg]) =>
+  `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--soft);font-size:13px"><span class="mute" style="width:110px">${t}</span><span style="width:110px;font-weight:500">${a}</span><span style="flex:1;min-width:200px;color:var(--ink2)">${r}</span><span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:${bg};color:${fg}">${s}</span></div>`).join('');
+
+// mobile: avatars
+const AV = { MM: ['#FCE7F3','#9D174D'], VP: ['#E7F6EF','#0B5E48'], BI: ['#E0ECFF','#1E3A8A'], DC: ['#E0F2FE','#075985'], '⇄': ['#F1F2F4','#374151'], '?': ['#FFF1E3','#8A3B05'], SSI: ['#FEF3C7','#92400E'] };
+const liTx = ([b, d, m, v, kind]) => {
+  const [bg, fg] = AV[b] || AV['⇄'];
+  const amt = kind === 'pending' ? '—' : kind === 'excluded' ? vn(v) : sign(v);
+  const cls = kind === 'pending' ? 'style="color:#B54708"' : kind === 'excluded' ? 'class="mute"' : v > 0 ? 'class="pos"' : '';
+  return `<div class="li"><span class="av" style="background:${bg};color:${fg}">${b}</span><div class="t"><b>${d}</b><small>${m}</small></div><span class="a num" ${cls}>${amt}</span></div>`;
+};
+document.querySelector('[data-tx="home"]').innerHTML = [
+  ['MM','Grab – đi làm','MoMo · 09:41',-62000],
+  ['VP','Highlands Coffee','VPBank · 08:05',-59000],
+  ['BI','Lương tháng 12','BIDV · 03/12',35000000]
+].map(liTx).join('');
+
+document.getElementById('cash').innerHTML = [
+  ['VP','VPBank','Webhook · 08:05',145250000],
+  ['BI','BIDV','Webhook · 03/12',82800000],
+  ['MM','MoMo','Webhook · 09:41',3420000]
+].map(([b, n, m, v]) => `<div class="li"><span class="av" style="background:${AV[b][0]};color:${AV[b][1]}">${b}</span><div class="t"><b>${n}</b><small>${m}</small></div><span class="a num">${vn(v)}</span></div>`).join('');
+
+document.getElementById('stocks').innerHTML = [
+  ['FPT',800,128000,139000],['HPG',2500,27400,28200],['VNM',900,66000,61100]
+].map(([c, q, cost, px]) => {
+  const pl = (px - cost) / cost * 100, val = q * px;
+  return `<div class="li" style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px"><b style="font-size:14px">${c}</b><small class="mute" style="font-size:12px">${vn(q)} cp · vốn ${vn(cost)}<br>giá ${vn(px)}</small><div style="text-align:right"><div class="a num">${vn(val)}</div><div class="${pl >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${pl >= 0 ? '+' : '−'}${Math.abs(pl).toFixed(1).replace('.', ',')}%</div></div></div>`;
+}).join('');
+
+// transactions with filter
+const days = [
+  ['Hôm nay, 04/12', [
+    ['MM','Grab – đi làm','MoMo · Di chuyển',-62000,'out'],
+    ['?','Nhận tiền (chưa rõ số tiền)','MoMo · chờ xác nhận',0,'pending'],
+    ['VP','Highlands Coffee','VPBank · Ăn uống',-59000,'out']]],
+  ['Hôm qua, 03/12', [
+    ['BI','Lương tháng 12','BIDV · Thu nhập',35000000,'in'],
+    ['⇄','VPBank → BIDV','Chuyển nội bộ · không tính',5000000,'excluded'],
+    ['VP','Cho bạn mượn','VPBank · không tính (tự chọn)',-2000000,'excluded']]]
+];
+const chipDefs = [['all','Tất cả'],['out','Chi'],['in','Thu'],['excluded','Không tính'],['pending','Chờ xác nhận']];
+let filter = 'all';
+function renderTx() {
+  document.getElementById('chips').innerHTML = chipDefs.map(([id, l]) => `<button class="chip ${id === filter ? 'on' : ''}" data-f="${id}">${l}</button>`).join('');
+  document.getElementById('days').innerHTML = days.map(([label, items]) => {
+    const list = items.filter((x) => filter === 'all' || x[4] === filter);
+    if (!list.length) return '';
+    const net = list.reduce((s, x) => s + (x[4] === 'in' || x[4] === 'out' ? x[3] : 0), 0);
+    return `<section><div class="grp" style="text-transform:none;letter-spacing:0"><span>${label}</span><span>${net >= 0 ? '+' : '−'}${vn(net)} ₫</span></div><div class="list">${list.map(liTx).join('')}</div></section>`;
+  }).join('');
+}
+document.getElementById('chips').addEventListener('click', (e) => { const f = e.target.dataset.f; if (f) { filter = f; renderTx(); } });
+renderTx();
+
+// segmented type
+const seg = document.getElementById('seg'); let segOn = 0;
+const amts = ['−59.000 ₫', '+59.000 ₫', '59.000 ₫'];
+function renderSeg() {
+  seg.innerHTML = ['Chi','Thu','Chuyển'].map((s, i) => `<button class="${i === segOn ? 'on' : ''}" data-i="${i}">${s}</button>`).join('');
+  const a = document.getElementById('amt'); a.textContent = amts[segOn]; a.className = 'num' + (segOn === 1 ? ' pos' : '');
+}
+seg.addEventListener('click', (e) => { if (e.target.dataset.i) { segOn = +e.target.dataset.i; renderSeg(); } });
+renderSeg();
+
+// cats + budgets
+document.getElementById('cats').innerHTML = [['Ăn uống','#2F5BEA','34%'],['Mua sắm','#E8833A','22%'],['Hoá đơn','#0F7B5F','16%'],['Di chuyển','#7C3AED','14%'],['Khác','#9CA3AF','14%']]
+  .map(([n, c, p]) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span><span style="flex:1">${n}</span><span class="mute">${p}</span></div>`).join('');
+document.getElementById('budgets').innerHTML = [['Tổng chi',14.23,20],['Ăn uống',4.84,6],['Mua sắm',3.13,3],['Di chuyển',1.99,2.5]].map(([n, u, c]) => {
+  const over = u > c;
+  return `<div><div class="row" style="font-size:13px"><span style="font-weight:500">${n}</span><span class="${over ? 'neg' : 'mute'}">${u.toLocaleString('vi-VN')} / ${c.toLocaleString('vi-VN')} tr${over ? ' · vượt' : ''}</span></div><div class="bar-bg" style="height:6px;margin-top:6px"><div class="bar-fg" style="height:6px;width:${Math.min(100, u / c * 100)}%;background:${over ? 'var(--red)' : 'var(--blue)'}"></div></div></div>`;
+}).join('');
+
+// toggles
+document.addEventListener('click', (e) => { if (e.target.matches('[data-tog]')) e.target.classList.toggle('on'); });
+</script>
+</body>
+</html>

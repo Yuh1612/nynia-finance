@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+web/dist/
+src/Finance.Api/wwwroot/*
+src/Finance.Api/data/
+tests/
+design/
+.git/
+.github/
+.env
+.env.*
+*.md

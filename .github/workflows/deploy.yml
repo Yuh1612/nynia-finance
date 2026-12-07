@@ -1,0 +1,145 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  PKG: nynia-finance
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test Finance.slnx
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # GHCR image names must be lowercase
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$PKG" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # Provenance attestations show up as extra "untagged" versions in GHCR
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      # Single source of truth for runtime config: GitHub Secrets/Variables -> /srv/finance/.env
+      - name: Render .env
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ALLOWED_EMAIL: ${{ vars.ALLOWED_EMAIL }}
+        run: |
+          for name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET ALLOWED_EMAIL; do
+            [ -n "${!name}" ] || { echo "::error::$name is not set in GitHub Secrets/Variables"; exit 1; }
+          done
+          umask 077
+          {
+            echo "GHCR_OWNER=${GITHUB_REPOSITORY_OWNER,,}"
+            echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID"
+            echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET"
+            echo "ALLOWED_EMAIL=$ALLOWED_EMAIL"
+          } > deploy.env
+
+      - name: Pull new image and restart
+        env:
+          TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          scp compose.yml "$TARGET:/srv/finance/compose.yml"
+          scp deploy.env "$TARGET:/srv/finance/.env"
+          ssh "$TARGET" "cd /srv/finance && chmod 600 .env && export IMAGE_TAG=$IMAGE_TAG && docker compose pull && docker compose up -d && docker image prune -af --filter until=168h"
+
+      - name: Check the site answers
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS https://finance.nynia.art/api/health; then echo; exit 0; fi
+            sleep 5
+          done
+          echo "::error::https://finance.nynia.art/api/health did not answer. On the VPS: docker logs finance-app"
+          exit 1
+
+  # Runs only after a successful deploy, so the image now live is always among those kept
+  cleanup:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      # Same rules as Portfolio: keep the 3 newest tagged versions (never the one just deployed),
+      # delete the rest and all untagged leftovers.
+      - name: Keep 3 newest images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP: 3
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          BASE="/users/$OWNER/packages/container/$PKG/versions"
+          gh api --paginate "$BASE?per_page=100" --jq '.[]' | jq -s '.' > versions.json
+
+          if ! jq -e --arg sha "$GITHUB_SHA" 'any(.[]; (.metadata.container.tags | index($sha)) != null)' versions.json > /dev/null; then
+            echo "::warning::Version for $GITHUB_SHA not found in $PKG, skipping cleanup"
+            exit 0
+          fi
+
+          jq -r --arg sha "$GITHUB_SHA" --argjson keep "$KEEP" '
+            ([.[] | select(.metadata.container.tags | length > 0)] | sort_by(.created_at) | reverse | .[$keep:][]
+              | select(.metadata.container.tags | index($sha) | not)),
+            (.[] | select(.metadata.container.tags | length == 0))
+            | "\(.id) \(.metadata.container.tags | join(",") | if . == "" then "untagged" else . end)"
+          ' versions.json > delete.txt
+
+          echo "Deleting $(wc -l < delete.txt) version(s):"
+          while read -r id tags; do
+            echo "  $id ($tags)"
+            gh api -X DELETE "$BASE/$id" --silent
+          done < delete.txt

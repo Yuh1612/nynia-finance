@@ -1,0 +1,18 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Local SQLite DB and data-protection keys
+src/Finance.Api/data/
+# Filled by the Docker build only
+src/Finance.Api/wwwroot/*
+!src/Finance.Api/wwwroot/.gitkeep
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.idea/

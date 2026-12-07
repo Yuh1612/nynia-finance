@@ -1,0 +1,28 @@
+# Runs on the VPS from /srv/finance. The image is built by GitHub Actions and pushed to GHCR.
+name: finance
+
+services:
+  app:
+    image: ghcr.io/${GHCR_OWNER}/nynia-finance:${IMAGE_TAG:-latest}
+    container_name: finance-app
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - data:/data
+    networks: [web]
+    mem_limit: 300m
+    memswap_limit: 450m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  # SQLite DB, login keys and (later) backups live here: docker volume "finance_data"
+  data:
+
+networks:
+  web:
+    external: true
