@@ -52,7 +52,7 @@ import { MoneyInput } from '../../ui/money-input';
 
           <div>
             <label for="opening" class="field-label">Số dư ban đầu (₫)</label>
-            <app-money-input inputId="opening" [(value)]="opening" [allowNegative]="true" [invalid]="!!errors()['openingBalance']" />
+            <app-money-input inputId="opening" [(value)]="opening" [allowNegative]="true" [zeros]="true" [invalid]="!!errors()['openingBalance']" />
             <p class="mt-1 text-xs text-mute">Số dư thật trong app ngân hàng/ví tại thời điểm bên dưới. Có thể âm (thẻ tín dụng, đang nợ).</p>
             @if (errors()['openingBalance']; as e) { <p class="field-error">{{ e }}</p> }
           </div>

@@ -33,7 +33,7 @@ import { Avatar } from '../../ui/avatar';
           <span class="text-lg font-bold tabular-nums">{{ money(total()) }}</span>
         </div>
 
-        <div class="grid gap-5 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
           @for (g of groups(); track g.label) {
             <section>
               <div class="grp-title"><span>{{ g.label }}</span><span class="tabular-nums">{{ money(g.total) }}</span></div>
@@ -72,7 +72,7 @@ import { Avatar } from '../../ui/avatar';
           <div class="truncate text-sm font-medium">{{ a.name }}</div>
           <div class="truncate text-xs text-mute">{{ meta(a) }}</div>
         </div>
-        <span class="text-sm font-semibold tabular-nums" [class.text-expense]="a.balance < 0">{{ money(a.balance) }}</span>
+        <span class="shrink-0 text-sm font-semibold tabular-nums" [class.text-expense]="a.balance < 0">{{ money(a.balance).replace(" ₫", "") }}</span>
         <span class="text-mute" aria-hidden="true">›</span>
       </a>
     </ng-template>

@@ -40,6 +40,8 @@
       <app-money-input
         inputId="amount"
         [(value)]="amount"
+        [zeros]="true"
+        [zerosBelow]="true"
         [invalid]="!!errors()['amount']"
         inputClass="w-full bg-transparent text-center text-[36px] font-bold tracking-tight tabular-nums outline-none placeholder:text-mute/40"
         [class]="type() === 'income' ? 'text-income' : 'text-ink'"
@@ -54,7 +56,7 @@
         <input id="desc" name="description" class="field" [(ngModel)]="description" maxlength="200" placeholder="VD: Highlands Coffee" autocomplete="off" />
       </div>
 
-      <div class="grid gap-4" [class]="type() === 'transfer' ? 'sm:grid-cols-2' : ''">
+      <div class="grid grid-cols-1 gap-4" [class]="type() === 'transfer' ? 'sm:grid-cols-2' : ''">
         <div>
           <label for="account" class="field-label">{{ type() === 'transfer' ? 'Từ nguồn tiền' : 'Nguồn tiền' }}</label>
           <select id="account" name="accountId" class="field" [(ngModel)]="accountId" [attr.aria-invalid]="!!errors()['accountId'] || null">

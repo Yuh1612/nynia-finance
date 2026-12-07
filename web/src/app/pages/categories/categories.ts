@@ -33,7 +33,7 @@ interface Draft {
           @if (errors()['_']; as msg) {
             <div class="rounded-lg bg-expense-soft px-3 py-2 text-sm text-expense" role="alert">{{ msg }}</div>
           }
-          <div class="grid grid-cols-[72px_1fr] gap-3">
+          <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
             <div>
               <label for="icon" class="field-label">Biểu tượng</label>
               <input id="icon" name="icon" class="field text-center" [(ngModel)]="d.icon" maxlength="16" placeholder="🙂" />
@@ -67,7 +67,7 @@ interface Draft {
       }
 
       @if (categories.value(); as list) {
-        <div class="grid gap-5 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           @for (g of groups(); track g.kind) {
             <section>
               <div class="grp-title"><span>{{ g.label }}</span><span>{{ g.items.length }}</span></div>

@@ -22,8 +22,8 @@ const PAGE = 50;
       </header>
 
       <div class="flex flex-col gap-3 md:flex-row">
-        <label class="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-mute focus-within:border-brand">
-          <app-icon name="search" [size]="18" />
+        <label class="flex h-12 shrink-0 items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-mute focus-within:border-brand md:h-11 md:flex-1">
+          <app-icon name="search" [size]="20" />
           <input
             type="search"
             class="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
@@ -33,7 +33,7 @@ const PAGE = 50;
             (input)="onSearch($any($event.target).value)"
           />
         </label>
-        <select class="field h-11 rounded-xl md:w-56" aria-label="Lọc theo nguồn tiền" (change)="pickAccount($any($event.target).value)">
+        <select class="field h-12 rounded-xl md:h-11 md:w-56" aria-label="Lọc theo nguồn tiền" (change)="pickAccount($any($event.target).value)">
           <option value="">Tất cả nguồn tiền</option>
           @for (a of accounts.value() ?? []; track a.id) {
             <option [value]="a.id" [selected]="a.id === accountId()">{{ a.name }}{{ a.archived ? ' (đã ẩn)' : '' }}</option>
